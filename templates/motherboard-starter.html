@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Motherboard</title>
+<style>
+/* VOICE: warm, calm, a teacher's planner. IDEA: one door, the day's cards on top.
+   PICTURE: the Yes/No cards and the week grid are the picture.
+   COLOUR and TYPE: white, one accent (--accent), dark ink; system fonts.
+   LAYOUT: one column on phones, two above 900px. Starter template from the
+   Motherboard skill pack (Jessica Ann Stanford). Wire DATA to the real sheet. */
+:root{color-scheme:light;--bg:#fff;--ink:#1b1b1b;--muted:#6f6a75;--line:#ece6f0;--soft:#f6f3f8;--accent:#be5ee7;--accent-t:#f2dffa;--ok:#06a77b;--warn:#e08a00;--bad:#d0216f;--blue:#07aadd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:20px max(4vw,16px) 8px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px}
+.note{color:var(--muted);margin:0 0 10px;max-width:70ch}
+.yday{display:inline-block;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:16px max(4vw,16px) 40px}
+.cols{display:grid;gap:16px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.lab{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.ask{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px;margin-bottom:10px}
+.ask p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ul.todo{list-style:none;margin:0;padding:0}
+ul.todo li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+ul.todo li:first-child{border-top:0}
+ul.todo input{width:22px;height:22px;margin-top:2px}
+.top3{font-size:11px;font-weight:700;color:var(--accent);margin-left:6px}
+.mins{color:var(--muted);font-size:13px;white-space:nowrap;margin-left:auto}
+.done{color:var(--muted);text-decoration:line-through}
+textarea{width:100%;min-height:80px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.pace{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:6px 0}
+.pace i{display:block;height:100%;background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 0;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+th{border-top:0;color:var(--muted);font-weight:600;font-size:12px}
+td:first-child,th:first-child{text-align:left;white-space:normal}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
+.wk{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));min-width:910px}
+.day{padding:8px;border-right:1px solid var(--line)}.day:last-child{border-right:0}
+.day.today{background:#fff;box-shadow:inset 0 3px 0 var(--accent)}
+.day h3{font-size:14px;margin:0 0 8px}
+.post{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;font-size:13px}
+.post b{display:block;font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+@media(max-width:600px){.grid{min-width:0;grid-template-columns:repeat(7,82vw)}.day{scroll-snap-align:start}.wk{scroll-snap-type:x mandatory}}
+.lib a{font-weight:600;color:var(--ink)}
+.muted{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hello">Good morning</h1>
+  <p class="note" id="note"></p>
+  <div class="yday" id="yday"></div>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <section id="v-home"></section>
+  <section id="v-week" hidden></section>
+  <section id="v-library" hidden></section>
+  <section id="v-team" hidden></section>
+</main>
+<script>
+{
+// DATA: sample content for a pretend teacher. Replace with her Command Center
+// (Motherboard Inbox asks, Needs list, Weekly Numbers, Social Log, Library).
+const DATA = {
+  name: "Ms. Rivera", goal: {label: "Sales in 2027", target: 12000, now: 640, start: "2027-01-01", end: "2027-12-31"},
+  note: "2 cards need a Yes today. Your fluency centers post goes out at 7:30pm.",
+  yesterday: "Yesterday: everything ran.",
+  asks: [
+    {id: "ask-1", q: "Your Wednesday email is drafted: 'Fluency that sticks'. Yes = it goes to your list Wed at 3pm. No = tell me what to change."},
+    {id: "ask-2", q: "12 old covers still use 'Rivera's Room'. Yes = the team remakes them on your Canva template this week. No = leave them."}
+  ],
+  todo: [
+    {t: "Record a 10-second voice clip for Thursday's reel", mins: 2, top: true},
+    {t: "Sign in to Canva in the Claude app's browser", mins: 2, top: true},
+    {t: "Make the 5 pages for the Ocean Vowels set", mins: 30, top: true},
+    {t: "Empty the _to_delete folder in Drive (14 files)", mins: 1}
+  ],
+  score: [["New followers", 210, 344], ["Reach", 18400, 25900], ["Link clicks", 96, 88]],
+  week: [
+    {d: 0, t: "7:30pm", acct: "IG", kind: "Carousel", title: "Fluency centers, done before Monday", st: "posted"},
+    {d: 1, t: "8:00am", acct: "IG", kind: "Story", title: "Reply READ for the link", st: "scheduled"},
+    {d: 2, t: "3:00pm", acct: "Email", kind: "Email", title: "Fluency that sticks", st: "needs you"},
+    {d: 3, t: "6:00pm", acct: "FB", kind: "Post", title: "What is your class reading this week?", st: "planned"}
+  ],
+  library: [["Plans", [["Current Plan", "#", "What is happening now"], ["Rules", "#", "Names, folders, links, brand"]]], ["Sheets", [["Command Center", "#", "Every list and log"]]]],
+  team: [["Social Media", "ran 5:50am", "scheduled 2 posts"], ["Store", "ran 6:10am", "found 3 broken links, fixed"]]
+};
+const ST = {posted: "var(--ok)", scheduled: "var(--blue)", "needs you": "var(--warn)", missed: "var(--bad)", planned: "#9a94a0"};
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (k === "text") e.textContent = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } kids.forEach(c => c != null && e.append(c)); return e; };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+const answered = store.get("mb-answered", {}), ticks = store.get("mb-ticks", {});
+const hour = new Date().getHours();
+$("#hello").textContent = (hour < 12 ? "Good morning, " : hour < 17 ? "Good afternoon, " : "Good evening, ") + DATA.name;
+$("#note").textContent = DATA.note; $("#yday").textContent = DATA.yesterday;
+const views = [["home", "Home"], ["week", "Content week"], ["library", "Library"], ["team", "Team"]];
+function show(v) { views.forEach(([k]) => { $("#v-" + k).hidden = k !== v; }); [...$("#tabs").children].forEach(b => b.classList.toggle("on", b.dataset.v === v)); store.set("mb-tab", v); }
+views.forEach(([k, n]) => { const b = el("button", {text: n, onclick: () => show(k)}); b.dataset.v = k; $("#tabs").append(b); });
+// HOME
+const home = $("#v-home"); const cols = el("div", {class: "cols"}); const left = el("div"), right = el("div"); cols.append(left, right); home.append(cols);
+const askCard = el("div", {class: "card"}, el("p", {class: "lab", text: "Needs your yes"}));
+function drawAsks() { askCard.querySelectorAll(".ask,.muted").forEach(n => n.remove()); const open = DATA.asks.filter(a => !answered[a.id]);
+  if (!open.length) askCard.append(el("p", {class: "muted", text: "All answered. Nice."}));
+  open.forEach(a => { const box = el("div", {class: "ask"}, el("p", {text: a.q})); const r = el("div", {class: "row"});
+    const ans = v => { answered[a.id] = v; store.set("mb-answered", answered); drawAsks(); /* wire: write v into the Inbox row's E column */ };
+    r.append(el("button", {class: "btn", text: "Yes", onclick: () => ans("Yes")}), el("button", {class: "btn ghost", text: "No", onclick: () => ans("No")})); box.append(r); askCard.append(box); }); }
+drawAsks(); left.append(askCard, el("div", {style: "height:16px"}));
+const todo = el("div", {class: "card"}, el("p", {class: "lab", text: "Needs you (fits your 30 minutes)"})); const ul = el("ul", {class: "todo"});
+DATA.todo.forEach((x, i) => { const li = el("li"); const cb = el("input", {type: "checkbox", id: "t" + i}); cb.checked = !!ticks[i]; const lb = el("label", {for: "t" + i, class: ticks[i] ? "done" : ""}, x.t, x.top ? el("span", {class: "top3", text: "TOP 3"}) : null);
+  cb.addEventListener("change", () => { ticks[i] = cb.checked; store.set("mb-ticks", ticks); lb.className = cb.checked ? "done" : ""; }); li.append(cb, lb, el("span", {class: "mins", text: x.mins + " min"})); ul.append(li); });
+todo.append(ul); left.append(todo, el("div", {style: "height:16px"}));
+const tell = el("div", {class: "card"}, el("p", {class: "lab", text: "Tell your Chief of Staff"})); const ta = el("textarea", {id: "msg", placeholder: "Anything: an idea, a fix, something you finished"}); ta.value = store.get("mb-draft", "");
+ta.addEventListener("input", () => store.set("mb-draft", ta.value)); const sent = el("p", {class: "muted"});
+tell.append(ta, el("div", {style: "height:8px"}), el("button", {class: "btn", text: "Send", onclick: () => { if (!ta.value.trim()) return; sent.textContent = "Sent. It lands in your Inbox tab."; ta.value = ""; store.set("mb-draft", ""); /* wire: append a Motherboard Inbox note row */ }}), sent);
+left.append(tell);
+const cmds = el("div", {class: "card"}, el("p", {class: "lab", text: "Buttons"})); const cr = el("div", {class: "row"});
+["Run it all", "Mac time", "Pull numbers", "Check for anything new"].forEach(n => { const b = el("button", {class: "btn ghost", text: n}); b.addEventListener("click", () => { b.disabled = true; b.textContent = n + ": sent"; setTimeout(() => { b.disabled = false; b.textContent = n; }, 60000); /* wire: append a command row */ }); cr.append(b); });
+cmds.append(cr); right.append(cmds, el("div", {style: "height:16px"}));
+const g = DATA.goal, days = (Date.parse(g.end) - Date.parse(g.start)) / 864e5 + 1, gone = Math.min(days, Math.max(1, (Date.now() - Date.parse(g.start)) / 864e5 + 1)), pace = g.target * gone / days;
+const pc = el("div", {class: "card"}, el("p", {class: "lab", text: "Goal pace"}), el("div", {text: g.label + ": $" + g.now.toLocaleString() + " of $" + g.target.toLocaleString()}));
+const bar = el("div", {class: "pace"}); const fill = el("i"); fill.style.width = Math.min(100, g.now / g.target * 100) + "%"; bar.append(fill);
+pc.append(bar, el("div", {class: "muted", text: "On pace today: $" + Math.round(pace).toLocaleString()})); right.append(pc, el("div", {style: "height:16px"}));
+const sc = el("div", {class: "card"}, el("p", {class: "lab", text: "Last 28 days vs the 28 before"})); const tb = el("table"); tb.append(el("tr", {}, el("th", {text: ""}), el("th", {text: "before"}), el("th", {text: "now"})));
+DATA.score.forEach(([m, b, n]) => { const p = Math.round((n - b) / b * 100); tb.append(el("tr", {}, el("td", {text: m}), el("td", {text: b.toLocaleString()}), el("td", {}, n.toLocaleString() + " ", el("span", {class: p < 0 ? "dn" : "up", text: (p > 0 ? "+" : "") + p + "%"})))); });
+sc.append(tb); right.append(sc);
+// WEEK
+const wk = $("#v-week"); const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], todayIdx = (new Date().getDay() + 6) % 7;
+const placed = DATA.week.filter(p => p.st === "posted" || p.st === "scheduled").length;
+wk.append(el("p", {class: "lab", text: placed + " of " + DATA.week.length + " placed"})); const wrap = el("div", {class: "wk"}); const grid = el("div", {class: "grid"});
+names.forEach((n, i) => { const col = el("div", {class: "day" + (i === todayIdx ? " today" : "")}, el("h3", {text: n}));
+  DATA.week.filter(p => p.d === i).forEach(p => { const dot = el("span", {class: "dot"}); dot.style.background = ST[p.st]; col.append(el("div", {class: "post"}, el("b", {text: p.t + "  " + p.kind}), el("div", {text: p.acct + ": " + p.title}), el("div", {class: "muted"}, dot, p.st))); });
+  grid.append(col); });
+wrap.append(grid); wk.append(wrap);
+// LIBRARY and TEAM
+const lib = $("#v-library"); DATA.library.forEach(([gname, items]) => { const c = el("div", {class: "card lib"}, el("p", {class: "lab", text: gname})); items.forEach(([t, u, w]) => c.append(el("p", {}, el("a", {href: u, text: t}), el("br"), el("span", {class: "muted", text: w})))); lib.append(c, el("div", {style: "height:12px"})); });
+const team = $("#v-team"); const tc = el("div", {class: "card"}, el("p", {class: "lab", text: "Your team"})); DATA.team.forEach(([n, last, did]) => tc.append(el("p", {}, el("b", {text: n + ": "}), last + ", " + did))); team.append(tc);
+show(store.get("mb-tab", "home"));
+}
+</script>
+</body>
+</html>

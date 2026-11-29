@@ -1,0 +1,15 @@
+{
+  "shop_name": "Teachers Love Creating",
+  "accounts": {
+    "SHOP": {"sells": true, "words": ["TLC"]},
+    "FUN": {"sells": false, "words": ["FREEBIE"]}
+  },
+  "shop_words": ["TLC", "Teachers Love Creating"],
+  "old_brand": ["My Old Store Name"],
+  "avoid_words": [],
+  "no_emoji": true,
+  "no_long_dashes": true,
+  "numerals": true,
+  "max_hashtags": 5,
+  "meme_hashtags": 5
+}
