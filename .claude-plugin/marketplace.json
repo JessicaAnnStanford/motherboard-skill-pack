@@ -1,0 +1,8 @@
+{
+  "name": "teacher-motherboard",
+  "description": "The Motherboard skill pack for teacher sellers",
+  "owner": {"name": "Jessica Ann Stanford (Teachers Follow Teachers)"},
+  "plugins": [
+    {"name": "teacher-motherboard", "description": "Build your teacher business Motherboard with Claude.", "source": "./", "category": "productivity"}
+  ]
+}
